@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-head">
+  <div>
+    <p class="eyebrow">Журнал</p>
+    <h1>Результаты обучающихся</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Обучающийся</th>
+          <th>Тест</th>
+          <th>Итог</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in results %}
+          <tr>
+            <td>{{ result.created_at.replace("T", " ") }}</td>
+            <td>{{ result.student_name }}</td>
+            <td>{{ result.test_title }}</td>
+            <td><strong>{{ result.percent }}%</strong></td>
+            <td><a href="{{ url_for('result_page', result_id=result.id) }}">Открыть</a></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="empty">Результатов пока нет.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

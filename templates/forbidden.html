@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel forbidden-panel">
+  <p class="eyebrow">Доступ ограничен</p>
+  <h1>Недостаточно прав</h1>
+  <p>Этот раздел доступен только преподавателю. Вернитесь в личный кабинет или войдите под другой учетной записью.</p>
+  <div class="hero-actions">
+    <a class="button primary" href="{{ url_for('cabinet_page') }}">Личный кабинет</a>
+    <a class="button" href="{{ url_for('index') }}">К тестам</a>
+  </div>
+</section>
+{% endblock %}

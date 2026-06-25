@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-head">
+  <div>
+    <p class="eyebrow">Профиль пользователя</p>
+    <h1>Личный кабинет</h1>
+  </div>
+</section>
+
+{% if user.role == "teacher" %}
+  <section class="hero-panel cabinet-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Кабинет преподавателя</p>
+      <h1>{{ user.full_name }}</h1>
+      <p>Здесь собрана сводка по системе: тесты, зарегистрированные обучающиеся и последние результаты.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="{{ url_for('admin_page') }}">Управлять тестами</a>
+        <a class="button" href="{{ url_for('results_page') }}">Журнал результатов</a>
+      </div>
+    </div>
+    <div class="hero-summary">
+      <span>Средний результат</span>
+      <strong>{{ stats.avg_score }}%</strong>
+      <small>{{ stats.attempts }} попыток</small>
+    </div>
+  </section>
+
+  <section class="stats-grid">
+    <article class="stat-card vivid-one">
+      <span>Тесты</span>
+      <strong>{{ stats.tests_count }}</strong>
+    </article>
+    <article class="stat-card vivid-two">
+      <span>Обучающиеся</span>
+      <strong>{{ stats.students_count }}</strong>
+    </article>
+    <article class="stat-card vivid-three">
+      <span>Попытки</span>
+      <strong>{{ stats.attempts }}</strong>
+    </article>
+    <article class="stat-card vivid-four">
+      <span>Средний балл</span>
+      <strong>{{ stats.avg_score }}%</strong>
+    </article>
+  </section>
+{% else %}
+  <section class="hero-panel cabinet-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Кабинет обучающегося</p>
+      <h1>{{ user.full_name }}</h1>
+      <p>Группа: {{ user.group or "не указана" }}. Здесь отображаются личные результаты и прогресс по тестам.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="{{ url_for('index') }}">Пройти тест</a>
+      </div>
+    </div>
+    <div class="hero-summary">
+      <span>Лучший результат</span>
+      <strong>{{ stats.best_score }}%</strong>
+      <small>{{ stats.attempts }} попыток</small>
+    </div>
+  </section>
+
+  <section class="stats-grid">
+    <article class="stat-card vivid-one">
+      <span>Попытки</span>
+      <strong>{{ stats.attempts }}</strong>
+    </article>
+    <article class="stat-card vivid-two">
+      <span>Средний балл</span>
+      <strong>{{ stats.avg_score }}%</strong>
+    </article>
+    <article class="stat-card vivid-three">
+      <span>Лучший балл</span>
+      <strong>{{ stats.best_score }}%</strong>
+    </article>
+    <article class="stat-card vivid-four">
+      <span>Пройдено тестов</span>
+      <strong>{{ stats.completed_tests }}</strong>
+    </article>
+  </section>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{% if user.role == "teacher" %}Последние результаты{% else %}История результатов{% endif %}</h2>
+      <p class="panel-note">Последние прохождения отображаются первыми.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Дата</th>
+          {% if user.role == "teacher" %}<th>Обучающийся</th>{% endif %}
+          <th>Тест</th>
+          <th>Результат</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in results %}
+          <tr>
+            <td>{{ result.created_at.replace("T", " ") }}</td>
+            {% if user.role == "teacher" %}<td>{{ result.student_name }}</td>{% endif %}
+            <td>{{ result.test_title }}</td>
+            <td><strong>{{ result.percent }}%</strong></td>
+            <td><a href="{{ url_for('result_page', result_id=result.id) }}">Открыть</a></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="{% if user.role == 'teacher' %}5{% else %}4{% endif %}" class="empty">Результатов пока нет.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="test-shell" data-test-form data-duration="{{ test.duration }}">
+  <div class="test-toolbar">
+    <div>
+      <p class="eyebrow">Прохождение теста</p>
+      <h1>{{ test.title }}</h1>
+    </div>
+    <div class="timer" data-timer>{{ test.duration }}:00</div>
+  </div>
+
+  <div class="progress">
+    <span data-progress-bar></span>
+  </div>
+
+  <form class="quiz" data-submit-url="{{ url_for('submit_test', test_id=test.id) }}">
+    <label class="field student-field">
+      <span>Аккаунт обучающегося</span>
+      <input name="student_name" type="text" value="{{ student_name }}" readonly>
+    </label>
+
+    {% for question in test.questions %}
+      <fieldset class="question" data-question-id="{{ question.id }}">
+        <legend>
+          <span>{{ loop.index }}</span>
+          {{ question.text }}
+        </legend>
+        <div class="answers">
+          {% for option in question.options %}
+            <label class="answer">
+              <input type="radio" name="{{ question.id }}" value="{{ loop.index0 }}">
+              <span>{{ option }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+
+    <div class="quiz-actions">
+      <p class="form-status" data-form-status></p>
+      <button class="button primary" type="submit">Завершить тест</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

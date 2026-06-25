@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-panel">
+  <div class="hero-copy">
+    <p class="eyebrow">Учебная система</p>
+    <h1>Организация тестирования знаний обучающихся</h1>
+    <p>Выберите тест, пройдите вопросы и получите результат сразу после завершения.</p>
+    <div class="hero-actions">
+      {% if current_user %}
+        <a class="button primary" href="{{ url_for('cabinet_page') }}">Личный кабинет</a>
+        {% if current_user.role == "teacher" %}
+          <a class="button" href="{{ url_for('admin_page') }}">Добавить тест</a>
+          <a class="button" href="{{ url_for('results_page') }}">Журнал результатов</a>
+        {% endif %}
+      {% else %}
+        <a class="button primary" href="{{ url_for('login_page') }}">Войти</a>
+        <a class="button" href="{{ url_for('register_page') }}">Регистрация</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-summary">
+    <span>Всего вопросов</span>
+    <strong>{{ stats.questions_count }}</strong>
+    <small>в {{ stats.tests_count }} тестах</small>
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="Сводка">
+  <article class="stat-card">
+    <span>Тесты</span>
+    <strong>{{ stats.tests_count }}</strong>
+  </article>
+  <article class="stat-card">
+    <span>Вопросы</span>
+    <strong>{{ stats.questions_count }}</strong>
+  </article>
+  <article class="stat-card">
+    <span>Категории</span>
+    <strong>{{ stats.categories_count }}</strong>
+  </article>
+  <article class="stat-card">
+    <span>Среднее время</span>
+    <strong>{{ stats.avg_duration }} мин</strong>
+  </article>
+</section>
+
+<section class="grid two-columns">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Доступные тесты</h2>
+        <p class="panel-note">Темы для проверки знаний и тренировки перед зачетом</p>
+      </div>
+      <span class="counter" data-tests-counter>{{ tests|length }}</span>
+    </div>
+
+    <label class="search-field">
+      <span>Поиск теста</span>
+      <input type="search" placeholder="Например: Flask, безопасность, базы данных" data-test-search>
+    </label>
+
+    <div class="category-strip">
+      {% for category in categories %}
+        <span>{{ category }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="test-list" data-test-list>
+      {% for test in tests %}
+        <article class="test-card" data-test-card data-search-content="{{ test.title }} {{ test.description }} {{ test.category|default('Общий') }} {{ test.level|default('') }}">
+          <div>
+            <div class="card-kicker">
+              <span>{{ test.category|default("Общий") }}</span>
+              <span>{{ test.level|default("Без уровня") }}</span>
+            </div>
+            <h3>{{ test.title }}</h3>
+            <p>{{ test.description }}</p>
+          </div>
+          <div class="test-meta">
+            <span>{{ test.questions|length }} вопросов</span>
+            <span>{{ test.duration }} мин</span>
+          </div>
+          {% if current_user %}
+            <a class="button" href="{{ url_for('test_page', test_id=test.id) }}">Пройти</a>
+          {% else %}
+            <a class="button" href="{{ url_for('login_page', next=url_for('test_page', test_id=test.id)) }}">Войти и пройти</a>
+          {% endif %}
+        </article>
+      {% else %}
+        <p class="empty">Тесты пока не добавлены.</p>
+      {% endfor %}
+    </div>
+    <p class="empty hidden" data-empty-search>По этому запросу тесты не найдены.</p>
+  </div>
+
+  <aside class="panel">
+    {% if current_user and current_user.role == "teacher" %}
+      <div class="panel-head">
+        <div>
+          <h2>Последние результаты</h2>
+          <p class="panel-note">Быстрый просмотр недавних попыток</p>
+        </div>
+        <a href="{{ url_for('results_page') }}">Все</a>
+      </div>
+
+      <div class="result-list">
+        {% for result in recent_results %}
+          <a class="result-row" href="{{ url_for('result_page', result_id=result.id) }}">
+            <span>
+              <strong>{{ result.student_name }}</strong>
+              <small>{{ result.test_title }}</small>
+            </span>
+            <b>{{ result.percent }}%</b>
+          </a>
+        {% else %}
+          <p class="empty">Результатов пока нет.</p>
+        {% endfor %}
+      </div>
+
+      <div class="teacher-note">
+        <h3>Для преподавателя</h3>
+        <p>В панели администрирования можно добавить новый тест и пополнить его вопросами без изменения кода.</p>
+        <a class="button" href="{{ url_for('admin_page') }}">Открыть панель</a>
+      </div>
+    {% elif current_user %}
+      <div class="panel-head">
+        <div>
+          <h2>Ваш профиль</h2>
+          <p class="panel-note">{{ current_user.full_name }}</p>
+        </div>
+      </div>
+      <div class="teacher-note">
+        <h3>Личный прогресс</h3>
+        <p>В кабинете сохраняются попытки, лучший результат и средний балл по пройденным тестам.</p>
+        <a class="button" href="{{ url_for('cabinet_page') }}">Открыть кабинет</a>
+      </div>
+    {% else %}
+      <div class="panel-head">
+        <div>
+          <h2>Аккаунт</h2>
+          <p class="panel-note">Войдите, чтобы результаты сохранялись в личном кабинете.</p>
+        </div>
+      </div>
+      <div class="teacher-note">
+        <h3>Роли в системе</h3>
+        <p>Обучающийся проходит тесты и видит личные результаты. Преподаватель управляет тестами и журналом.</p>
+        <a class="button primary" href="{{ url_for('register_page') }}">Создать аккаунт</a>
+      </div>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

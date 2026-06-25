@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "Система тестирования знаний" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">T</span>
+        <span>Тестирование знаний</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ url_for('index') }}">Тесты</a>
+        {% if current_user %}
+          <a href="{{ url_for('cabinet_page') }}">Личный кабинет</a>
+          {% if current_user.role == "teacher" %}
+            <a href="{{ url_for('results_page') }}">Результаты</a>
+            <a href="{{ url_for('admin_page') }}">Администрирование</a>
+          {% endif %}
+          <form class="nav-form" method="post" action="{{ url_for('logout') }}">
+            <button class="nav-button" type="submit">Выйти</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login_page') }}">Вход</a>
+          <a href="{{ url_for('register_page') }}">Регистрация</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    <main class="page">
+      {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

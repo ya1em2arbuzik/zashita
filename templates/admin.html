@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-head">
+  <div>
+    <p class="eyebrow">Панель преподавателя</p>
+    <h1>Управление тестами</h1>
+  </div>
+</section>
+
+{% if message %}
+  <p class="notice">{{ message }}</p>
+{% endif %}
+
+<section class="grid two-columns">
+  <form class="panel form-panel" method="post" action="{{ url_for('create_test') }}">
+    <div class="panel-head">
+      <h2>Новый тест</h2>
+    </div>
+
+    <label class="field">
+      <span>Название</span>
+      <input name="title" type="text" required>
+    </label>
+
+    <div class="option-grid">
+      <label class="field">
+        <span>Категория</span>
+        <input name="category" type="text" value="Общий" required>
+      </label>
+
+      <label class="field">
+        <span>Уровень</span>
+        <select name="level" required>
+          <option value="Легкий">Легкий</option>
+          <option value="Базовый" selected>Базовый</option>
+          <option value="Средний">Средний</option>
+          <option value="Продвинутый">Продвинутый</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Описание</span>
+      <textarea name="description" rows="4"></textarea>
+    </label>
+
+    <label class="field">
+      <span>Время, минут</span>
+      <input name="duration" type="number" min="1" value="20" required>
+    </label>
+
+    <button class="button primary" type="submit">Сохранить тест</button>
+  </form>
+
+  <form class="panel form-panel" method="post" action="{{ url_for('create_question') }}">
+    <div class="panel-head">
+      <h2>Новый вопрос</h2>
+    </div>
+
+    <label class="field">
+      <span>Тест</span>
+      <select name="test_id" required>
+        {% for test in tests %}
+          <option value="{{ test.id }}">{{ test.title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Формулировка</span>
+      <textarea name="question" rows="4" required></textarea>
+    </label>
+
+    <div class="option-grid">
+      <label class="field">
+        <span>Вариант 1</span>
+        <input name="option_1" type="text" required>
+      </label>
+      <label class="field">
+        <span>Вариант 2</span>
+        <input name="option_2" type="text" required>
+      </label>
+      <label class="field">
+        <span>Вариант 3</span>
+        <input name="option_3" type="text" required>
+      </label>
+      <label class="field">
+        <span>Вариант 4</span>
+        <input name="option_4" type="text" required>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Правильный вариант</span>
+      <select name="correct" required>
+        <option value="0">Вариант 1</option>
+        <option value="1">Вариант 2</option>
+        <option value="2">Вариант 3</option>
+        <option value="3">Вариант 4</option>
+      </select>
+    </label>
+
+    <button class="button primary" type="submit">Добавить вопрос</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Структура тестов</h2>
+    <span class="counter">{{ tests|length }}</span>
+  </div>
+
+  <div class="test-list compact">
+    {% for test in tests %}
+      <article class="test-card">
+        <div>
+          <div class="card-kicker">
+            <span>{{ test.category|default("Общий") }}</span>
+            <span>{{ test.level|default("Без уровня") }}</span>
+          </div>
+          <h3>{{ test.title }}</h3>
+          <p>{{ test.questions|length }} вопросов, {{ test.duration }} мин</p>
+        </div>
+        <a class="button" href="{{ url_for('edit_test_page', test_id=test.id) }}">Редактировать</a>
+      </article>
+    {% else %}
+      <p class="empty">Создайте первый тест.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

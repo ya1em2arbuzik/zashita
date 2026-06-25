@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-grid">
+  <div class="auth-card wide">
+    <p class="eyebrow">Регистрация</p>
+    <h1>Новый пользователь</h1>
+    <p>Создайте аккаунт, выберите роль и используйте систему с персональными результатами.</p>
+
+    {% if message %}
+      <p class="notice">{{ message }}</p>
+    {% endif %}
+
+    <form class="form-panel" method="post" action="{{ url_for('register_page') }}">
+      <div class="option-grid">
+        <label class="field">
+          <span>ФИО</span>
+          <input name="full_name" type="text" autocomplete="name" required>
+        </label>
+        <label class="field">
+          <span>Группа</span>
+          <input name="group" type="text" placeholder="Например: ИС-21">
+        </label>
+      </div>
+
+      <div class="option-grid">
+        <label class="field">
+          <span>Логин</span>
+          <input name="username" type="text" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span>Роль</span>
+          <select name="role" data-role-select required>
+            <option value="student">Обучающийся</option>
+            <option value="teacher">Преподаватель</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="option-grid">
+        <label class="field">
+          <span>Пароль</span>
+          <input name="password" type="password" autocomplete="new-password" required>
+        </label>
+        <label class="field">
+          <span>Повтор пароля</span>
+          <input name="password_confirm" type="password" autocomplete="new-password" required>
+        </label>
+      </div>
+
+      <label class="field teacher-code-field">
+        <span>Код преподавателя</span>
+        <input name="teacher_code" type="text" placeholder="Требуется только для роли преподавателя">
+      </label>
+
+      <button class="button primary" type="submit">Зарегистрироваться</button>
+    </form>
+  </div>
+
+  <aside class="auth-side">
+    <h2>Уже есть аккаунт?</h2>
+    <p>После входа обучающийся видит личную историю тестирования, а преподаватель получает доступ к администрированию.</p>
+    <a class="button" href="{{ url_for('login_page') }}">Войти</a>
+  </aside>
+</section>
+{% endblock %}

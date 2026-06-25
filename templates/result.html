@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="result-hero">
+  <p class="eyebrow">Результат тестирования</p>
+  <h1>{{ result.student_name }}</h1>
+  <div class="score-ring" style="--score: {{ result.percent }}">
+    <span>{{ result.percent }}%</span>
+  </div>
+  <p>{{ result.test_title }}: {{ result.correct }} из {{ result.total }} правильных ответов</p>
+  <div class="hero-actions">
+    <a class="button primary" href="{{ url_for('cabinet_page') }}">Личный кабинет</a>
+    <a class="button" href="{{ url_for('index') }}">Другие тесты</a>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Ответы</h2>
+    <a href="{{ url_for('index') }}">К списку тестов</a>
+  </div>
+
+  <div class="answer-review">
+    {% for answer in result.answers %}
+      <article class="review-item {% if answer.is_correct %}correct{% else %}wrong{% endif %}">
+        <h3>{{ loop.index }}. {{ answer.question }}</h3>
+        <p>
+          {% if answer.is_correct %}
+            Ответ верный: {{ answer.selected_text }}.
+          {% else %}
+            Выбрано: {{ answer.selected_text }}. Правильный ответ: {{ answer.correct_text }}.
+          {% endif %}
+        </p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

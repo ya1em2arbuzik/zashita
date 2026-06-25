@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-grid">
+  <div class="auth-card">
+    <p class="eyebrow">Авторизация</p>
+    <h1>Вход в систему</h1>
+    <p>Войдите как обучающийся или преподаватель, чтобы получить доступ к своим разделам.</p>
+
+    {% if message %}
+      <p class="notice">{{ message }}</p>
+    {% endif %}
+
+    <form class="form-panel" method="post" action="{{ url_for('login_page') }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <label class="field">
+        <span>Логин</span>
+        <input name="username" type="text" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="button primary" type="submit">Войти</button>
+    </form>
+  </div>
+
+  <aside class="auth-side">
+    <h2>Еще нет аккаунта?</h2>
+    <p>Зарегистрируйтесь как обучающийся. Преподаватель может создать аккаунт по специальному коду доступа.</p>
+    <a class="button" href="{{ url_for('register_page') }}">Создать аккаунт</a>
+    <div class="auth-note">
+      <strong>Демо-доступ преподавателя</strong>
+      <span>Логин: teacher</span>
+      <span>Пароль: Teacher123!</span>
+    </div>
+  </aside>
+</section>
+{% endblock %}
